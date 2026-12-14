@@ -24,6 +24,13 @@ Open <http://localhost:8000>. Existing routes are hash-based:
 
 The existing Patient Workspace's fixed illustrative index is retained as a visibly synthetic demonstration; it is **not model inference, a probability, or a validated prediction**. The new “Actual model inference” indicator reports backend/provider readiness separately.
 
+## Architecture and trust boundaries
+
+- The original static frontend remains the source of truth for the existing routes and synthetic patient workflows. Its bundled records and local review preferences remain browser-side; they are not posted to the sidecar.
+- The optional Python sidecar is a separate loopback service: HTTP handler → SQLite document/audit/research metadata → provenance-preserving extraction/chunking → approved-only retrieval. MedGemma generation and EmbeddingGemma embeddings are separate optional HTTP providers; no provider means no generated answer and a clearly labeled lexical fallback.
+- The synthetic-content attestation is operator input, not content detection. Approval labels are unauthenticated and local, not real separation-of-duties governance. Organization scoping is a local data filter, not an authorization boundary.
+- Predictive research preparation is a distinct, disabled-by-default offline path. It reads only the explicitly configured local dataset, writes a manifest and feature CSV under ignored local storage, and has no route into synthetic patient records or prediction UI.
+
 ## Optional local backend
 
 The sidecar uses only Python's standard library and SQLite. Start it in terminal 2 from the project root:
