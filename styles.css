@@ -176,6 +176,24 @@
 .monitoring-table .data-table td[data-column="priority"]{white-space:normal}
 .monitoring-table .data-table td[data-column="actions"]{white-space:normal}
 .monitoring-table .data-table td[data-column="latest"]{white-space:nowrap}
+.patient-knowledge{margin-top:8px}
+.intelligence-provider-state,.knowledge-status{padding:8px 9px;border:1px solid #e4e2df;border-radius:4px;background:#f8f7f5;color:#5d5c58;font-size:9px;line-height:1.5}
+.knowledge-form{display:grid;gap:7px;margin-top:10px;padding:9px 0;border-top:1px solid #efeeec}
+.knowledge-form>label:not(.knowledge-attest){font-size:9px;font-weight:650;color:#42413e}
+.knowledge-form input[type=file]{width:100%;font-size:9px;color:#686761}
+.knowledge-form textarea{width:100%;min-height:62px;resize:vertical;padding:8px;border:1px solid #deddd9;border-radius:4px;font:inherit;font-size:10px;color:#343430}
+.knowledge-attest{display:flex;align-items:flex-start;gap:7px;color:#686761;font-size:9px;line-height:1.4}
+.knowledge-attest input{margin:2px 0 0;accent-color:#6A0C09}
+.knowledge-documents{display:grid;gap:5px;margin:8px 0}
+.knowledge-document{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px;border:1px solid #edebe8;border-radius:4px}
+.knowledge-document>div{display:grid;gap:3px;min-width:0}
+.knowledge-document b{overflow-wrap:anywhere;font-size:9px}
+.knowledge-document span,.knowledge-source small,.knowledge-answer>span{color:#77756f;font-size:8px}
+.knowledge-results{display:grid;gap:7px;margin-top:9px}
+.knowledge-answer,.knowledge-source{padding:8px;border:1px solid #e8e6e2;border-radius:4px;background:#fbfaf9;font-size:9px;line-height:1.55}
+.knowledge-answer p,.knowledge-source p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.knowledge-source{background:#fff}
+.knowledge-error{padding:8px;border:1px solid #e6cbca;border-radius:4px;background:#fcf5f4;color:#6a0c09;font-size:9px}
 .is-refreshing .overview-metric{animation:overview-pulse .18s ease-in-out infinite alternate}
 @keyframes overview-pulse{to{opacity:.72}}
 .button.primary{background:#6A0C09;border-color:#6A0C09}

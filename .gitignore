@@ -32,6 +32,8 @@ id_ed25519.*
 *.ndjson
 
 # Dependencies and generated output
+__pycache__/
+*.py[cod]
 node_modules/
 .vendor/
 vendor/
