@@ -73,7 +73,7 @@ class LocalBackendTests(unittest.TestCase):
         self.assertEqual(providers["retrieval"], "lexical_fallback")
         answer, state = retrieval.medgemma_answer("demo question", [])
         self.assertIsNone(answer)
-        self.assertEqual(state, "not_configured")
+        self.assertEqual(state, "no_sources")
 
     def test_upload_is_pending_until_distinct_local_review_and_only_approved_retrieves(self):
         boundary = "----ayntria-test-boundary"
@@ -131,6 +131,15 @@ class LocalBackendTests(unittest.TestCase):
         with self.assertRaises(documents.DocumentError):
             documents.extract("real-record.csv", b"real patient content")
 
+    def test_research_api_requires_per_run_attestation_and_environment_opt_in(self):
+        status, result = self.request_json("/api/research/prepare", {"actor": "researcher"})
+        self.assertEqual(status, 400)
+        self.assertIn("attest", result["error"])
+        status, result = self.request_json("/api/research/prepare", {
+            "actor": "researcher", "research_attestation": "source_rights_verified_offline_research_only"})
+        self.assertEqual(status, 409)
+        self.assertIn("disabled", result["error"])
+
     def test_rolling_features_use_only_current_and_prior_observations(self):
         rows = [{"X": "1"}, {"X": "2"}, {"X": "999"}]
         features = research._causal_row(rows, 1, ["X"], 6)
@@ -157,7 +166,8 @@ class LocalBackendTests(unittest.TestCase):
             self.assertFalse(run["patient_workspace_access"])
             self.assertFalse(run["clinical_validation"])
             self.assertIn("provenance not verified", run["data_classification"])
-            rows = list(__import__("csv").DictReader((config.DATA_DIR / run["output_file"]).open()))
+            with (config.DATA_DIR / run["output_file"]).open(encoding="utf-8", newline="") as handle:
+                rows = list(__import__("csv").DictReader(handle))
             self.assertEqual(rows[0]["HR__last"], "70")
             self.assertEqual(rows[1]["HR__last"], "71")
             self.assertEqual(rows[1]["label_future_sepsislabel_within_horizon"], "1")

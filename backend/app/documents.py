@@ -143,8 +143,9 @@ def ingest(filename: str, media_type: str, data: bytes, actor: str) -> dict:
     safe_filename = Path(filename.replace("\\", "/")).name[:180] or "upload"
     extension = Path(safe_filename).suffix.lower()
     stored_path = config.DOCUMENTS_DIR / f"{document_id}{extension}"
-    config.DOCUMENTS_DIR.mkdir(parents=True, exist_ok=True)
+    config.DOCUMENTS_DIR.mkdir(parents=True, exist_ok=True, mode=0o700)
     stored_path.write_bytes(data)
+    os.chmod(stored_path, 0o600)
     try:
         with storage.connect() as db:
             db.execute(

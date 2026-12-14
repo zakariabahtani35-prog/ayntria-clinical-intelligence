@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
 import uuid
 from contextlib import contextmanager
@@ -16,8 +17,10 @@ def utc_now() -> str:
 
 @contextmanager
 def connect():
-    config.DATA_DIR.mkdir(parents=True, exist_ok=True)
+    config.DATA_DIR.mkdir(parents=True, exist_ok=True, mode=0o700)
     db = sqlite3.connect(config.DATABASE_PATH, timeout=10)
+    if config.DATABASE_PATH.exists():
+        os.chmod(config.DATABASE_PATH, 0o600)
     db.row_factory = sqlite3.Row
     db.execute("PRAGMA foreign_keys=ON")
     db.execute("PRAGMA journal_mode=WAL")

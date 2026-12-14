@@ -63,7 +63,8 @@ def _causal_row(rows: list[dict[str, str]], index: int, feature_columns: list[st
 
 
 def prepare_rolling_dataset(*, window_hours: int = 6, horizon_hours: int = 6,
-                            max_stays: int = 50000, max_samples: int = 100_000) -> dict:
+                            max_stays: int = 50000, max_samples: int = 100_000,
+                            actor: str = "local-research-operator") -> dict:
     state = status()
     if not state["rolling_window_preparation_available"]:
         raise RuntimeError("Research preparation is disabled or the configured PhysioNet directory is unavailable")
@@ -76,7 +77,7 @@ def prepare_rolling_dataset(*, window_hours: int = 6, horizon_hours: int = 6,
     created_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
     run_id = hashlib.sha256(f"{created_at}:{source}".encode()).hexdigest()[:20]
     output_dir = config.DATA_DIR / "research" / run_id
-    output_dir.mkdir(parents=True, exist_ok=False)
+    output_dir.mkdir(parents=True, exist_ok=False, mode=0o700)
     feature_columns: list[str] | None = None
     sample_count = positive_count = stay_count = 0
     output_path = output_dir / "rolling_window_features.csv"
@@ -84,11 +85,18 @@ def prepare_rolling_dataset(*, window_hours: int = 6, horizon_hours: int = 6,
         with output_path.open("w", newline="", encoding="utf-8") as output:
             writer: csv.DictWriter | None = None
             for file in files:
+                if file.stat().st_size > 10 * 1024 * 1024:
+                    continue
                 with file.open("r", newline="", encoding="utf-8") as handle:
                     reader = csv.DictReader(handle, delimiter="|")
                     if not reader.fieldnames or LABEL_COLUMN not in reader.fieldnames:
                         continue
-                    rows = list(reader)
+                    rows = []
+                    for row in reader:
+                        if len(rows) >= 20000:
+                            rows = []
+                            break
+                        rows.append(row)
                 if len(rows) < 2:
                     continue
                 columns = [name for name in reader.fieldnames if name != LABEL_COLUMN]
@@ -131,6 +139,8 @@ def prepare_rolling_dataset(*, window_hours: int = 6, horizon_hours: int = 6,
         manifest = {
             "run_id": run_id,
             "created_at": created_at,
+            "prepared_by_local_label": actor[:120],
+            "operator_attestation": "source, access rights, and license reviewed; offline non-clinical research only",
             "dataset": "operator-supplied PhysioNet 2019-format .psv data (source not verified)",
             "intended_dataset": "PhysioNet/Computing in Cardiology Challenge 2019; operator must verify source",
             "data_classification": "operator-provided research data; provenance not verified by this tool; not labeled synthetic",
@@ -151,12 +161,16 @@ def prepare_rolling_dataset(*, window_hours: int = 6, horizon_hours: int = 6,
             "clinical_validation": False,
         }
         (output_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+        output_path.chmod(0o600)
+        (output_dir / "manifest.json").chmod(0o600)
         with storage.connect() as db:
             db.execute("INSERT INTO research_runs VALUES(?,?,?,?,?,?)",
                        (run_id, config.ORGANIZATION_ID, manifest["dataset"], "prepared_offline",
                         json.dumps(manifest), created_at))
-            storage.audit(db, "local-research-operator", "research.rolling_window_prepared", run_id,
-                          {"sample_count": sample_count, "stays": stay_count})
+            storage.audit(db, actor[:120], "research.rolling_window_prepared", run_id,
+                          {"sample_count": sample_count, "stays": stay_count,
+                           "operator_attestation_recorded": True,
+                           "authenticated_independent_governance": False})
         return manifest
     except Exception:
         # Never leave a partial or manifest-free research export behind.

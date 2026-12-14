@@ -117,8 +117,8 @@ def semantic_search(query: str, limit: int = config.MAX_RETRIEVAL_CHUNKS) -> lis
         ).fetchall()
     if not rows:
         return []
-    # Keep provider requests bounded; beyond this we explicitly fall back to lexical search.
-    if len(rows) > 500:
+    # Keep provider request/response sizes bounded; beyond this we explicitly fall back to lexical search.
+    if len(rows) > 128:
         return None
     base_url = config.EMBEDDINGGEMMA_BASE_URL
     api_key = config.EMBEDDINGGEMMA_API_KEY
@@ -153,6 +153,8 @@ def semantic_search(query: str, limit: int = config.MAX_RETRIEVAL_CHUNKS) -> lis
 
 
 def medgemma_answer(query: str, sources: list[dict]) -> tuple[str | None, str]:
+    if not sources:
+        return None, "no_sources"
     status = provider_status()["medgemma"]
     if not status.get("available"):
         return None, status["status"]

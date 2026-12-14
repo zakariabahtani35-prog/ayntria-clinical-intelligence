@@ -182,11 +182,16 @@ class Handler(BaseHTTPRequestHandler):
                                  "notice": "Experimental document-grounding demo only. Verify source passages. Not clinical advice."})
                 return
             if path == "/api/research/prepare":
+                if values.get("research_attestation") != "source_rights_verified_offline_research_only":
+                    raise documents.DocumentError(
+                        "Explicitly attest that dataset provenance, access rights, and license were reviewed and this is offline non-clinical research only"
+                    )
                 manifest = research.prepare_rolling_dataset(
                     window_hours=int(values.get("window_hours", 6)),
                     horizon_hours=int(values.get("horizon_hours", 6)),
                     max_stays=int(values.get("max_stays", 50000)),
-                    max_samples=int(values.get("max_samples", 2_000_000)),
+                    max_samples=int(values.get("max_samples", 100_000)),
+                    actor=actor,
                 )
                 self._send(201, {"run": manifest})
                 return
