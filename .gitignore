@@ -1,0 +1,51 @@
+# Environment variables and secrets
+.env*
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+id_rsa
+id_rsa.*
+id_ed25519
+id_ed25519.*
+*credentials*
+*secret*
+*token*
+
+# Local databases and database exports
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sql
+*.dump
+
+# Local/private datasets and exports
+/data/
+/private/
+/uploads/
+*.csv
+*.tsv
+*.jsonl
+*.ndjson
+
+# Dependencies and generated output
+node_modules/
+.vendor/
+vendor/
+dist/
+build/
+coverage/
+.cache/
+*.log
+npm-debug.log*
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
